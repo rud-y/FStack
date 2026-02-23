@@ -1,16 +1,10 @@
 import fs from "fs/promises";
 import path from "path";
-
-export interface Device {
-  modelName: string;
-  modelNumber: number;
-  lastSeen: string; // ISO date string
-  status: string;
-}
+import { Device } from "../types/deviceType";
 
 const HOURS_24 = 24 * 60 * 60 * 1000;
 
-export async function processDevices(filePath: string): Promise<Device[]> {
+export async function getDevices(filePath: string): Promise<Device[]> {
   try {
     const absolutePath = path.resolve(filePath);
     const fileContent = await fs.readFile(absolutePath, "utf-8");

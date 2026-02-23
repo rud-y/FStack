@@ -1,19 +1,19 @@
 import express, { Request, Response } from "express";
-import cors from "cors"
+import cors from "cors";
 import path from "path";
 import {
   getOnlineDevicesLast24h,
   getOfflineDevices,
-  processDevices
+  getDevices,
 } from "./services/processDevices";
 
 const app = express();
-console.log("Start .")
+console.log("Start .");
 
 app.use(cors());
-app.use(express.static("public"))
+app.use(express.static("public"));
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 7000;
 
 const CSV_PATH = path.join(__dirname, "data/devices.csv");
 
@@ -22,13 +22,12 @@ app.listen(PORT, () => {
 });
 
 app.get("/people", (_req: Request, res: Response) => {
- res.sendFile(path.join(__dirname, "public", "people.html"));
-})
-
+  res.sendFile(path.join(__dirname, "public", "people.html"));
+});
 
 // ))
 app.get("/friday", (_req: Request, res: Response) => {
- res.send(`
+  res.send(`
   <main style="padding: 190px">
       <pre>
       week.get("/friday", (request, response) => {
@@ -37,27 +36,12 @@ app.get("/friday", (_req: Request, res: Response) => {
        </pre>
        </main>
        `);
- // res.append('Set-Cookie', foo);
 });
 
 // All devices
 app.get("/api/devices", async (_req: Request, res: Response) => {
- try {
-   const onlineDevices = await processDevices(CSV_PATH);
-   const data = res.json(onlineDevices);
-   console.log('Device data:: ', data)
- } catch (error) {
-   console.error("Error fetching online devices:", error);
-   res.status(500).json({
-     message: "Failed to fetch online devices",
-   });
- }
-})
-
-// Show last seen in last 24 hours
-app.get("/api/online-devices-last-day", async (_req: Request, res: Response) => {
   try {
-    const onlineDevices = await getOnlineDevicesLast24h(CSV_PATH);
+    const onlineDevices = await getDevices(CSV_PATH);
     const data = res.json(onlineDevices);
     console.log("Device data:: ", data);
   } catch (error) {
@@ -67,6 +51,23 @@ app.get("/api/online-devices-last-day", async (_req: Request, res: Response) => 
     });
   }
 });
+
+// Show last seen in last 24 hours
+app.get(
+  "/api/online-devices-last-day",
+  async (_req: Request, res: Response) => {
+    try {
+      const onlineDevices = await getOnlineDevicesLast24h(CSV_PATH);
+      const data = res.json(onlineDevices);
+      console.log("Device data:: ", data);
+    } catch (error) {
+      console.error("Error fetching online devices:", error);
+      res.status(500).json({
+        message: "Failed to fetch online devices",
+      });
+    }
+  },
+);
 
 app.get("/api/offline-devices", async (_req: Request, res: Response) => {
   try {
@@ -79,4 +80,3 @@ app.get("/api/offline-devices", async (_req: Request, res: Response) => {
     });
   }
 });
- 
